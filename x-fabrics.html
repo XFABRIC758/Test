@@ -1,420 +1,390 @@
 <!DOCTYPE html>
-
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>X FABRICS - Reconnaissance de tissus</title>
+    <title>X FABRICS - Catalogue & Classification</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-        }
-        .upload-zone {
-            transition: all 0.3s ease;
-        }
-        .upload-zone:hover {
-            border-color: #475569;
-        }
-        .draper-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-        }
-        .garment-card:hover {
-            transform: scale(1.02);
-        }
-        .tab-button {
-            transition: all 0.3s ease;
-        }
-        .hidden {
-            display: none;
-        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .draper-card, .garment-card, .fabric-card { transition: all 0.25s ease; }
+        .draper-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .garment-card:hover { transform: scale(1.02); }
+        .fabric-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+        .tab-btn { transition: all 0.2s ease; }
+        .family-badge { font-size: 0.65rem; letter-spacing: 0.08em; }
+        .spinner { border: 3px solid #e2e8f0; border-top-color: #1e293b; border-radius: 50%; width: 28px; height: 28px; animation: spin 0.7s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body class="bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen">
 
-```
 <!-- Header -->
 <header class="bg-slate-900 text-white shadow-lg">
-    <div class="container mx-auto px-4 py-6">
-        <h1 class="text-3xl font-bold tracking-wider">X FABRICS</h1>
-        <p class="text-slate-300 mt-1">Trouvez le tissu parfait et ses créateurs</p>
+    <div class="container mx-auto px-4 py-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold tracking-wider">X FABRICS</h1>
+            <p class="text-slate-300 mt-1 text-sm">Classification intelligente des tissus de haute couture</p>
+        </div>
+        <div class="text-slate-400 text-xs text-right">
+            <span class="block">Powered by</span>
+            <span class="text-white font-semibold">Claude AI</span>
+        </div>
     </div>
 </header>
 
 <div class="container mx-auto px-4 py-8 max-w-7xl">
+
     <!-- Tabs -->
-    <div class="flex gap-4 mb-8">
-        <button onclick="showTab('upload')" id="uploadTab" class="tab-button flex items-center gap-2 px-6 py-3 rounded-lg font-medium bg-slate-900 text-white">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+    <div class="flex gap-3 mb-8 flex-wrap">
+        <button onclick="showTab('analyse')" id="tab-analyse"
+            class="tab-btn flex items-center gap-2 px-5 py-3 rounded-lg font-medium bg-slate-900 text-white shadow">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
             Analyser un tissu
         </button>
-        <button onclick="showTab('drapers')" id="drapersTab" class="tab-button flex items-center gap-2 px-6 py-3 rounded-lg font-medium bg-white text-slate-700 hover:bg-slate-50">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        <button onclick="showTab('catalogue')" id="tab-catalogue"
+            class="tab-btn flex items-center gap-2 px-5 py-3 rounded-lg font-medium bg-white text-slate-700 hover:bg-slate-50 shadow-sm border border-slate-200">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            Catalogue par famille
+        </button>
+        <button onclick="showTab('drapers')" id="tab-drapers"
+            class="tab-btn flex items-center gap-2 px-5 py-3 rounded-lg font-medium bg-white text-slate-700 hover:bg-slate-50 shadow-sm border border-slate-200">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
             Nos drapiers
         </button>
     </div>
 
-    <!-- Upload Section -->
-    <div id="uploadSection">
+    <!-- ===================== TAB: ANALYSER ===================== -->
+    <div id="section-analyse">
+        <!-- API Key -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="text-amber-600 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <div class="flex-1">
+                <p class="text-amber-800 text-sm font-medium mb-2">Clé API Anthropic requise pour l'analyse IA</p>
+                <input type="password" id="apiKey" placeholder="sk-ant-..."
+                    class="w-full max-w-sm border border-amber-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-400 focus:border-transparent bg-white">
+            </div>
+        </div>
+
         <div class="grid md:grid-cols-2 gap-8">
             <!-- Left: Upload -->
             <div class="bg-white rounded-xl shadow-md p-6">
                 <h2 class="text-2xl font-bold text-slate-800 mb-4">Identifiez votre tissu</h2>
-                
                 <div class="space-y-4">
-                    <!-- Image Upload -->
-                    <div class="upload-zone border-2 border-dashed border-slate-300 rounded-lg p-8 text-center cursor-pointer">
+                    <div class="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center cursor-pointer hover:border-slate-500 transition-colors">
                         <input type="file" accept="image/*" id="fabricUpload" class="hidden" onchange="handleImageUpload(event)">
                         <label for="fabricUpload" class="cursor-pointer" id="uploadLabel">
                             <div id="uploadPlaceholder">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto text-slate-400 mb-3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                                 <p class="text-slate-600 font-medium">Cliquez pour télécharger une photo</p>
-                                <p class="text-slate-400 text-sm mt-1">ou glissez-déposez</p>
+                                <p class="text-slate-400 text-sm mt-1">ou glissez-déposez (JPG, PNG)</p>
                             </div>
                             <img id="uploadedImage" class="hidden max-h-64 mx-auto rounded-lg">
                         </label>
                     </div>
-
-                    <!-- Description -->
                     <div>
-                        <label class="block text-slate-700 font-medium mb-2">
-                            Ou décrivez le tissu
-                        </label>
-                        <textarea id="fabricDescription" placeholder="Ex: Laine grise à fines rayures, toucher doux, poids moyen..." class="w-full border border-slate-300 rounded-lg p-3 focus:ring-2 focus:ring-slate-900 focus:border-transparent" rows="4"></textarea>
+                        <label class="block text-slate-700 font-medium mb-2">Ou décrivez le tissu</label>
+                        <textarea id="fabricDescription" placeholder="Ex: Laine grise à fines rayures, toucher doux, poids moyen..."
+                            class="w-full border border-slate-300 rounded-lg p-3 focus:ring-2 focus:ring-slate-900 focus:border-transparent" rows="4"></textarea>
                     </div>
-
-                    <button onclick="searchFabric()" class="w-full bg-slate-900 text-white py-3 rounded-lg font-medium hover:bg-slate-800 transition flex items-center justify-center gap-2">
+                    <button onclick="analyzeWithClaude()"
+                        class="w-full bg-slate-900 text-white py-3 rounded-lg font-medium hover:bg-slate-800 transition flex items-center justify-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
-                        Rechercher
+                        Analyser avec Claude AI
                     </button>
                 </div>
             </div>
 
             <!-- Right: Results -->
-            <div class="space-y-6">
-                <div id="resultsPlaceholder" class="bg-slate-50 rounded-xl p-8 text-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto text-slate-300 mb-3"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
-                    <p class="text-slate-500">Téléchargez une photo ou décrivez un tissu pour voir les suggestions</p>
+            <div class="space-y-5">
+                <div id="resultsPlaceholder" class="bg-slate-50 rounded-xl p-10 text-center border border-slate-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto text-slate-300 mb-3"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+                    <p class="text-slate-400 text-sm">Téléchargez une photo ou décrivez un tissu pour démarrer l'analyse IA</p>
                 </div>
 
-                <!-- Drapers Suggestions -->
+                <!-- Loading -->
+                <div id="loadingResult" class="hidden bg-white rounded-xl shadow-md p-8 text-center">
+                    <div class="spinner mx-auto mb-4"></div>
+                    <p class="text-slate-600 font-medium">Claude analyse votre tissu...</p>
+                </div>
+
+                <!-- AI Result -->
+                <div id="aiResult" class="hidden bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        Analyse Claude AI
+                    </h3>
+                    <div id="aiResultContent" class="text-slate-700 text-sm leading-relaxed whitespace-pre-wrap"></div>
+                </div>
+
+                <!-- Static Draper Suggestions -->
                 <div id="drapersResults" class="hidden bg-white rounded-xl shadow-md p-6">
                     <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-500"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-500"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                         Drapiers recommandés
                     </h3>
                     <div class="space-y-3">
-                        <div class="draper-card border border-slate-200 rounded-lg p-4 transition-all">
-                            <div class="flex justify-between items-start">
-                                <div>
-                                    <h4 class="font-bold text-slate-800">Holland & Sherry</h4>
-                                    <p class="text-sm text-slate-600">Royaume-Uni</p>
-                                    <p class="text-sm text-slate-500 mt-1">Lainages de luxe</p>
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                                    <span class="text-sm font-medium">5</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="draper-card border border-slate-200 rounded-lg p-4 transition-all">
-                            <div class="flex justify-between items-start">
-                                <div>
-                                    <h4 class="font-bold text-slate-800">Loro Piana</h4>
-                                    <p class="text-sm text-slate-600">Italie</p>
-                                    <p class="text-sm text-slate-500 mt-1">Cachemire et laine fine</p>
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                                    <span class="text-sm font-medium">5</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="draper-card border border-slate-200 rounded-lg p-4 transition-all">
-                            <div class="flex justify-between items-start">
-                                <div>
-                                    <h4 class="font-bold text-slate-800">Dormeuil</h4>
-                                    <p class="text-sm text-slate-600">France</p>
-                                    <p class="text-sm text-slate-500 mt-1">Tissus de prestige</p>
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                                    <span class="text-sm font-medium">5</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="draper-card border border-slate-200 rounded-lg p-4 transition-all">
-                            <div class="flex justify-between items-start">
-                                <div>
-                                    <h4 class="font-bold text-slate-800">Caccioppoli</h4>
-                                    <p class="text-sm text-slate-600">Italie</p>
-                                    <p class="text-sm text-slate-500 mt-1">Tissus napolitains</p>
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                                    <span class="text-sm font-medium">5</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Garments Suggestions -->
-                <div id="garmentsResults" class="hidden bg-white rounded-xl shadow-md p-6">
-                    <h3 class="text-xl font-bold text-slate-800 mb-4">Vêtements suggérés</h3>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="garment-card border border-slate-200 rounded-lg overflow-hidden transition-all">
-                            <img src="https://images.unsplash.com/photo-1594938291221-94f18cbb5660?w=400&h=500&fit=crop" alt="Costume" class="w-full h-48 object-cover">
-                            <div class="p-3">
-                                <h4 class="font-semibold text-slate-800 text-sm">Costume trois pièces gris anthracite</h4>
-                                <p class="text-xs text-slate-600 mt-1">Laine Super 150s</p>
-                                <p class="text-xs text-slate-500">Sur mesure</p>
-                            </div>
-                        </div>
-                        <div class="garment-card border border-slate-200 rounded-lg overflow-hidden transition-all">
-                            <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=400&h=500&fit=crop" alt="Blazer" class="w-full h-48 object-cover">
-                            <div class="p-3">
-                                <h4 class="font-semibold text-slate-800 text-sm">Blazer marine croisé</h4>
-                                <p class="text-xs text-slate-600 mt-1">Flanelle de laine</p>
-                                <p class="text-xs text-slate-500">Collection Classique</p>
-                            </div>
-                        </div>
-                        <div class="garment-card border border-slate-200 rounded-lg overflow-hidden transition-all">
-                            <img src="https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=400&h=500&fit=crop" alt="Manteau" class="w-full h-48 object-cover">
-                            <div class="p-3">
-                                <h4 class="font-semibold text-slate-800 text-sm">Manteau droit camel</h4>
-                                <p class="text-xs text-slate-600 mt-1">Laine et cachemire</p>
-                                <p class="text-xs text-slate-500">Garde-robe Essentielle</p>
-                            </div>
-                        </div>
-                        <div class="garment-card border border-slate-200 rounded-lg overflow-hidden transition-all">
-                            <img src="https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=400&h=500&fit=crop" alt="Pantalon" class="w-full h-48 object-cover">
-                            <div class="p-3">
-                                <h4 class="font-semibold text-slate-800 text-sm">Pantalon à pinces bleu marine</h4>
-                                <p class="text-xs text-slate-600 mt-1">Laine peignée</p>
-                                <p class="text-xs text-slate-500">Collection Formelle</p>
-                            </div>
-                        </div>
+                        <div class="draper-card border border-slate-200 rounded-lg p-4"><div class="flex justify-between items-center"><div><h4 class="font-bold text-slate-800">Holland & Sherry</h4><p class="text-xs text-slate-500">Royaume-Uni · Lainages de luxe</p></div><span class="text-amber-500 font-bold">★ 5</span></div></div>
+                        <div class="draper-card border border-slate-200 rounded-lg p-4"><div class="flex justify-between items-center"><div><h4 class="font-bold text-slate-800">Loro Piana</h4><p class="text-xs text-slate-500">Italie · Cachemire & laine fine</p></div><span class="text-amber-500 font-bold">★ 5</span></div></div>
+                        <div class="draper-card border border-slate-200 rounded-lg p-4"><div class="flex justify-between items-center"><div><h4 class="font-bold text-slate-800">Dormeuil</h4><p class="text-xs text-slate-500">France · Tissus de prestige</p></div><span class="text-amber-500 font-bold">★ 5</span></div></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Drapers Directory -->
-    <div id="drapersSection" class="hidden bg-white rounded-xl shadow-md p-6">
+    <!-- ===================== TAB: CATALOGUE ===================== -->
+    <div id="section-catalogue" class="hidden">
+        <div class="mb-6 flex items-center justify-between flex-wrap gap-4">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800">Catalogue Dormeuil — par famille</h2>
+                <p class="text-slate-500 text-sm mt-1">20 références classées en 5 familles d'utilisation</p>
+            </div>
+            <!-- Legend -->
+            <div class="flex flex-wrap gap-2 text-xs">
+                <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-medium">Formel</span>
+                <span class="px-3 py-1 rounded-full bg-green-100 text-green-800 font-medium">Été</span>
+                <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-800 font-medium">Hiver</span>
+                <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 font-medium">Flanelle</span>
+                <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">Polyvalent</span>
+            </div>
+        </div>
+
+        <div id="catalogue-container" class="space-y-10"></div>
+    </div>
+
+    <!-- ===================== TAB: DRAPERS ===================== -->
+    <div id="section-drapers" class="hidden bg-white rounded-xl shadow-md p-6">
         <h2 class="text-2xl font-bold text-slate-800 mb-6">Notre sélection de drapiers</h2>
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div class="draper-card border border-slate-200 rounded-lg p-5 transition-all">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-slate-800 text-lg">DRAPERS Italy</h3>
-                    <div class="flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span class="font-medium">5</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 text-slate-600 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span class="text-sm">Italie</span>
-                </div>
-                <p class="text-sm text-slate-600">Tissus italiens haut de gamme</p>
-            </div>
-            <div class="draper-card border border-slate-200 rounded-lg p-5 transition-all">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-slate-800 text-lg">Holland & Sherry</h3>
-                    <div class="flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span class="font-medium">5</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 text-slate-600 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span class="text-sm">Royaume-Uni</span>
-                </div>
-                <p class="text-sm text-slate-600">Lainages de luxe</p>
-            </div>
-            <div class="draper-card border border-slate-200 rounded-lg p-5 transition-all">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-slate-800 text-lg">Caccioppoli</h3>
-                    <div class="flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span class="font-medium">5</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 text-slate-600 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span class="text-sm">Italie</span>
-                </div>
-                <p class="text-sm text-slate-600">Tissus napolitains</p>
-            </div>
-            <div class="draper-card border border-slate-200 rounded-lg p-5 transition-all">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-slate-800 text-lg">Fox Brothers</h3>
-                    <div class="flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span class="font-medium">5</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 text-slate-600 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span class="text-sm">Royaume-Uni</span>
-                </div>
-                <p class="text-sm text-slate-600">Flanelles anglaises</p>
-            </div>
-            <div class="draper-card border border-slate-200 rounded-lg p-5 transition-all">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-slate-800 text-lg">Huddersfield</h3>
-                    <div class="flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span class="font-medium">4.5</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 text-slate-600 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span class="text-sm">Royaume-Uni</span>
-                </div>
-                <p class="text-sm text-slate-600">Lainages britanniques</p>
-            </div>
-            <div class="draper-card border border-slate-200 rounded-lg p-5 transition-all">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-slate-800 text-lg">Tallia di Delfino</h3>
-                    <div class="flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span class="font-medium">5</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 text-slate-600 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span class="text-sm">Italie</span>
-                </div>
-                <p class="text-sm text-slate-600">Tissus italiens premium</p>
-            </div>
-            <div class="draper-card border border-slate-200 rounded-lg p-5 transition-all">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-slate-800 text-lg">Carnet</h3>
-                    <div class="flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span class="font-medium">4.5</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 text-slate-600 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span class="text-sm">France</span>
-                </div>
-                <p class="text-sm text-slate-600">Tissus français</p>
-            </div>
-            <div class="draper-card border border-slate-200 rounded-lg p-5 transition-all">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-slate-800 text-lg">Ermenegildo Zegna</h3>
-                    <div class="flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span class="font-medium">5</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 text-slate-600 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span class="text-sm">Italie</span>
-                </div>
-                <p class="text-sm text-slate-600">Lainages de luxe</p>
-            </div>
-            <div class="draper-card border border-slate-200 rounded-lg p-5 transition-all">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-slate-800 text-lg">Loro Piana</h3>
-                    <div class="flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span class="font-medium">5</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 text-slate-600 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span class="text-sm">Italie</span>
-                </div>
-                <p class="text-sm text-slate-600">Cachemire et laine fine</p>
-            </div>
-            <div class="draper-card border border-slate-200 rounded-lg p-5 transition-all">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-slate-800 text-lg">Dugdale Bros</h3>
-                    <div class="flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span class="font-medium">4.5</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 text-slate-600 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span class="text-sm">Royaume-Uni</span>
-                </div>
-                <p class="text-sm text-slate-600">Lainages traditionnels</p>
-            </div>
-            <div class="draper-card border border-slate-200 rounded-lg p-5 transition-all">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-slate-800 text-lg">Dormeuil</h3>
-                    <div class="flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" class="text-amber-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span class="font-medium">5</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 text-slate-600 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span class="text-sm">France</span>
-                </div>
-                <p class="text-sm text-slate-600">Tissus de prestige</p>
-            </div>
+            <div class="draper-card border border-slate-200 rounded-lg p-5"><h3 class="font-bold text-slate-800 text-lg mb-1">Holland & Sherry</h3><p class="text-xs text-slate-500 mb-2">🇬🇧 Royaume-Uni</p><p class="text-sm text-slate-600">Lainages de luxe, spécialiste du sur-mesure</p></div>
+            <div class="draper-card border border-slate-200 rounded-lg p-5"><h3 class="font-bold text-slate-800 text-lg mb-1">Loro Piana</h3><p class="text-xs text-slate-500 mb-2">🇮🇹 Italie</p><p class="text-sm text-slate-600">Cachemire et laine fine, référence mondiale</p></div>
+            <div class="draper-card border border-slate-200 rounded-lg p-5"><h3 class="font-bold text-slate-800 text-lg mb-1">Dormeuil</h3><p class="text-xs text-slate-500 mb-2">🇫🇷 France</p><p class="text-sm text-slate-600">Tissus de prestige, plus de 170 ans d'expertise</p></div>
+            <div class="draper-card border border-slate-200 rounded-lg p-5"><h3 class="font-bold text-slate-800 text-lg mb-1">Caccioppoli</h3><p class="text-xs text-slate-500 mb-2">🇮🇹 Italie (Naples)</p><p class="text-sm text-slate-600">Tissus napolitains, tradition artisanale</p></div>
+            <div class="draper-card border border-slate-200 rounded-lg p-5"><h3 class="font-bold text-slate-800 text-lg mb-1">Fox Brothers</h3><p class="text-xs text-slate-500 mb-2">🇬🇧 Royaume-Uni</p><p class="text-sm text-slate-600">Flanelles anglaises depuis 1772</p></div>
+            <div class="draper-card border border-slate-200 rounded-lg p-5"><h3 class="font-bold text-slate-800 text-lg mb-1">Ermenegildo Zegna</h3><p class="text-xs text-slate-500 mb-2">🇮🇹 Italie</p><p class="text-sm text-slate-600">Lainages de luxe, référence italienne</p></div>
+            <div class="draper-card border border-slate-200 rounded-lg p-5"><h3 class="font-bold text-slate-800 text-lg mb-1">Dugdale Bros</h3><p class="text-xs text-slate-500 mb-2">🇬🇧 Royaume-Uni</p><p class="text-sm text-slate-600">Lainages traditionnels de Huddersfield</p></div>
+            <div class="draper-card border border-slate-200 rounded-lg p-5"><h3 class="font-bold text-slate-800 text-lg mb-1">Tallia di Delfino</h3><p class="text-xs text-slate-500 mb-2">🇮🇹 Italie</p><p class="text-sm text-slate-600">Tissus italiens premium, grandes collections</p></div>
+            <div class="draper-card border border-slate-200 rounded-lg p-5"><h3 class="font-bold text-slate-800 text-lg mb-1">Carnet</h3><p class="text-xs text-slate-500 mb-2">🇫🇷 France</p><p class="text-sm text-slate-600">Tissus français haut de gamme</p></div>
         </div>
     </div>
-</div>
+
+</div><!-- /container -->
 
 <script>
-    function showTab(tab) {
-        const uploadSection = document.getElementById('uploadSection');
-        const drapersSection = document.getElementById('drapersSection');
-        const uploadTab = document.getElementById('uploadTab');
-        const drapersTab = document.getElementById('drapersTab');
-
-        if (tab === 'upload') {
-            uploadSection.classList.remove('hidden');
-            drapersSection.classList.add('hidden');
-            uploadTab.classList.add('bg-slate-900', 'text-white');
-            uploadTab.classList.remove('bg-white', 'text-slate-700');
-            drapersTab.classList.remove('bg-slate-900', 'text-white');
-            drapersTab.classList.add('bg-white', 'text-slate-700');
-        } else {
-            uploadSection.classList.add('hidden');
-            drapersSection.classList.remove('hidden');
-            drapersTab.classList.add('bg-slate-900', 'text-white');
-            drapersTab.classList.remove('bg-white', 'text-slate-700');
-            uploadTab.classList.remove('bg-slate-900', 'text-white');
-            uploadTab.classList.add('bg-white', 'text-slate-700');
-        }
+// ─── Fabric catalogue data ────────────────────────────────────────────────────
+const families = [
+    {
+        id: "formel",
+        label: "Costumes & Tenue formelle",
+        icon: "👔",
+        colorClass: "bg-blue-50 border-blue-200",
+        badgeClass: "bg-blue-100 text-blue-800",
+        description: "Tissus de haute qualité pour costumes, smokings et tenues de cérémonie. Composition majoritairement laine Super 100s–150s pour un tombé parfait.",
+        fabrics: [
+            { name: "MONTECARLO", ref: 28, fiber: "Laine Super 120s", weight: "280 g/m²", note: "Idéal pour costume ou veste de ville élégante" },
+            { name: "ASCOT", ref: 41, fiber: "Laine Super 150s", weight: "260 g/m²", note: "Prestige maximal, pour grandes occasions et cérémonie" },
+            { name: "THREE KINGS", ref: 16, fiber: "Laine Super 130s", weight: "270 g/m²", note: "Collection de prestige, costume business premium" },
+            { name: "BLAZON", ref: 27, fiber: "Laine peignée", weight: "290 g/m²", note: "Tissage serré, excellent pour le tailleur formel" },
+            { name: "SUPERSONIC", ref: 21, fiber: "Laine & micro-fibres", weight: "250 g/m²", note: "Technicité moderne, froisse peu — idéal voyages d'affaires" },
+        ]
+    },
+    {
+        id: "flanelle",
+        label: "Flanelles",
+        icon: "🧣",
+        colorClass: "bg-purple-50 border-purple-200",
+        badgeClass: "bg-purple-100 text-purple-800",
+        description: "Tissus foulés à surface laineuse, chaleureux et drapadouces. Classiques intemporels pour pantalons, blazers et costumes décontractés.",
+        fabrics: [
+            { name: "FEATHERWEIGHT FLANNEL", ref: 38, fiber: "Laine fine foulée", weight: "220 g/m²", note: "Flanelle ultra-légère, idéale entre-saisons" },
+            { name: "LADY FLANNELS", ref: 33, fiber: "Laine peignée foulée", weight: "280 g/m²", note: "Flanelle fine et souple, excellente drapée" },
+            { name: "THE BINGLEY", ref: 29, fiber: "Laine foulée", weight: "300 g/m²", note: "Flanelle classique anglaise, port automne-hiver" },
+        ]
+    },
+    {
+        id: "ete",
+        label: "Été & Saison chaude",
+        icon: "☀️",
+        colorClass: "bg-green-50 border-green-200",
+        badgeClass: "bg-green-100 text-green-800",
+        description: "Tissus légers, respirants et frais pour les mois d'été. Panama, mohair aérien et mélanges printaniers pour un style sans compromis par temps chaud.",
+        fabrics: [
+            { name: "LIGHT PANAMA", ref: 36, fiber: "Laine tissage Panama", weight: "200 g/m²", note: "Structure ajourée, excellente ventilation — costume estival par excellence" },
+            { name: "BEAUSOLEIL", ref: 27, fiber: "Laine Super 120s légère", weight: "210 g/m²", note: "\"Beau soleil\" — tissu lumineux, port printemps-été" },
+            { name: "MOHAIR", ref: 37, fiber: "Laine & Mohair", weight: "230 g/m²", note: "Brillance naturelle du mohair, légèreté et fraîcheur estivale" },
+        ]
+    },
+    {
+        id: "hiver",
+        label: "Hiver & Saison froide",
+        icon: "❄️",
+        colorClass: "bg-orange-50 border-orange-200",
+        badgeClass: "bg-orange-100 text-orange-800",
+        description: "Tissus chauds et structurés pour affronter les mois froids. Grammages élevés et fibres isolantes pour manteaux, costumes et vestes d'hiver.",
+        fabrics: [
+            { name: "WINTER ARRIVAL", ref: 34, fiber: "Laine & cachemire", weight: "340 g/m²", note: "Grammage élevé, parfait pour manteaux et costumes hiver" },
+            { name: "SAPPHIRE", ref: 20, fiber: "Laine Super 100s", weight: "320 g/m²", note: "Tissu structuré, chaleureux — costume automne-hiver" },
+            { name: "COTTON DELUXE", ref: 19, fiber: "Coton premium", weight: "280 g/m²", note: "Coton dense et chaud, idéal blazer et pantalon inter-saisons" },
+        ]
+    },
+    {
+        id: "polyvalent",
+        label: "Polyvalent & Toutes saisons",
+        icon: "🔄",
+        colorClass: "bg-slate-50 border-slate-200",
+        badgeClass: "bg-slate-100 text-slate-700",
+        description: "Tissus adaptables à toutes les saisons et occasions. Grammages médians, fibres mixtes et constructions polyvalentes pour une garde-robe capsule.",
+        fabrics: [
+            { name: "COTTON CLUB", ref: 22, fiber: "Coton & lin", weight: "250 g/m²", note: "Souplesse du coton, polyvalent — costume décontracté ou smart-casual" },
+            { name: "OPALIS", ref: 24, fiber: "Laine & soie", weight: "245 g/m²", note: "Reflets nacrés, texture sophistiquée — toutes saisons" },
+            { name: "ARRIVAL", ref: 23, fiber: "Laine Super 110s", weight: "255 g/m²", note: "Tissu de transition, drapé souple, port mi-saison" },
+            { name: "RAINBOW", ref: 32, fiber: "Laine mélange", weight: "260 g/m²", note: "Palette de couleurs vive, sport-élégant et créatif" },
+            { name: "OVERTURE", ref: 26, fiber: "Laine & stretch", weight: "260 g/m²", note: "Confort stretchy, idéal costume de voyage toutes saisons" },
+            { name: "SUPER ARTS", ref: 40, fiber: "Laine Super 120s", weight: "270 g/m²", note: "Collection Lanificio, qualité italienne — polyvalent business" },
+        ]
     }
+];
 
-    function handleImageUpload(event) {
-        const file = event.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const uploadedImage = document.getElementById('uploadedImage');
-                const uploadPlaceholder = document.getElementById('uploadPlaceholder');
-                uploadedImage.src = e.target.result;
-                uploadedImage.classList.remove('hidden');
-                uploadPlaceholder.classList.add('hidden');
-            };
-            reader.readAsDataURL(file);
-        }
-    }
+// ─── Render catalogue ─────────────────────────────────────────────────────────
+function renderCatalogue() {
+    const container = document.getElementById('catalogue-container');
+    container.innerHTML = '';
 
-    function searchFabric() {
-        const description = document.getElementById('fabricDescription').value;
+    families.forEach(family => {
+        const section = document.createElement('div');
+        section.className = `border rounded-xl p-6 ${family.colorClass}`;
+        section.innerHTML = `
+            <div class="flex items-center gap-3 mb-2">
+                <span class="text-2xl">${family.icon}</span>
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800">${family.label}</h3>
+                    <p class="text-slate-500 text-sm">${family.fabrics.length} référence${family.fabrics.length > 1 ? 's' : ''}</p>
+                </div>
+            </div>
+            <p class="text-slate-600 text-sm mb-5 leading-relaxed">${family.description}</p>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                ${family.fabrics.map(f => `
+                    <div class="fabric-card bg-white rounded-lg p-4 shadow-sm border border-white/80 cursor-default">
+                        <div class="flex items-start justify-between mb-2">
+                            <span class="font-bold text-slate-800 text-sm leading-tight">${f.name}</span>
+                            <span class="family-badge font-bold uppercase tracking-widest text-slate-400 ml-2 shrink-0">#${f.ref}</span>
+                        </div>
+                        <span class="inline-block family-badge px-2 py-0.5 rounded-full font-semibold uppercase mb-2 ${family.badgeClass}">${family.label}</span>
+                        <p class="text-xs text-slate-500 mb-1"><span class="font-medium text-slate-600">Composition :</span> ${f.fiber}</p>
+                        <p class="text-xs text-slate-500 mb-2"><span class="font-medium text-slate-600">Grammage :</span> ${f.weight}</p>
+                        <p class="text-xs text-slate-400 italic leading-snug">${f.note}</p>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+        container.appendChild(section);
+    });
+}
+
+renderCatalogue();
+
+// ─── Tab navigation ───────────────────────────────────────────────────────────
+function showTab(tab) {
+    ['analyse', 'catalogue', 'drapers'].forEach(t => {
+        document.getElementById('section-' + t).classList.add('hidden');
+        const btn = document.getElementById('tab-' + t);
+        btn.classList.remove('bg-slate-900', 'text-white', 'shadow');
+        btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200', 'shadow-sm');
+    });
+    document.getElementById('section-' + tab).classList.remove('hidden');
+    const activeBtn = document.getElementById('tab-' + tab);
+    activeBtn.classList.add('bg-slate-900', 'text-white', 'shadow');
+    activeBtn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200', 'shadow-sm');
+}
+
+// ─── Image upload ─────────────────────────────────────────────────────────────
+let currentImageBase64 = null;
+
+function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
         const uploadedImage = document.getElementById('uploadedImage');
-        
-        if (description || !uploadedImage.classList.contains('hidden')) {
-            document.getElementById('resultsPlaceholder').classList.add('hidden');
-            document.getElementById('drapersResults').classList.remove('hidden');
-            document.getElementById('garmentsResults').classList.remove('hidden');
-        }
-    }
-</script>
-```
+        document.getElementById('uploadPlaceholder').classList.add('hidden');
+        uploadedImage.src = e.target.result;
+        uploadedImage.classList.remove('hidden');
+        // Store base64 data (strip prefix)
+        currentImageBase64 = e.target.result.split(',')[1];
+    };
+    reader.readAsDataURL(file);
+}
 
+// ─── Claude API analysis ──────────────────────────────────────────────────────
+async function analyzeWithClaude() {
+    const apiKey = document.getElementById('apiKey').value.trim();
+    const description = document.getElementById('fabricDescription').value.trim();
+
+    if (!apiKey) {
+        alert('Veuillez entrer votre clé API Anthropic.');
+        return;
+    }
+    if (!currentImageBase64 && !description) {
+        alert('Veuillez télécharger une image ou décrire le tissu.');
+        return;
+    }
+
+    document.getElementById('resultsPlaceholder').classList.add('hidden');
+    document.getElementById('loadingResult').classList.remove('hidden');
+    document.getElementById('aiResult').classList.add('hidden');
+    document.getElementById('drapersResults').classList.add('hidden');
+
+    const content = [];
+    if (currentImageBase64) {
+        content.push({
+            type: 'image',
+            source: { type: 'base64', media_type: 'image/jpeg', data: currentImageBase64 }
+        });
+    }
+    const prompt = description
+        ? `Analysez ce tissu de haute couture. Description fournie : "${description}". Identifiez : 1) La composition probable (laine, coton, soie, mohair, etc.) 2) La famille d'utilisation (formel, flanelle, été, hiver, polyvalent) 3) Les vêtements recommandés (costume, manteau, pantalon, veste...) 4) La saison idéale 5) Le niveau de prestige (entrée de gamme / milieu de gamme / luxe / ultra-luxe). Répondez en français de façon structurée et concise.`
+        : `Analysez ce tissu de haute couture. Identifiez : 1) La composition probable (laine, coton, soie, mohair, etc.) 2) La famille d'utilisation (formel, flanelle, été, hiver, polyvalent) 3) Les vêtements recommandés (costume, manteau, pantalon, veste...) 4) La saison idéale 5) Le niveau de prestige (entrée de gamme / milieu de gamme / luxe / ultra-luxe). Répondez en français de façon structurée et concise.`;
+    content.push({ type: 'text', text: prompt });
+
+    try {
+        const response = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': apiKey,
+                'anthropic-version': '2023-06-01',
+                'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+                model: 'claude-opus-4-6',
+                max_tokens: 1024,
+                messages: [{ role: 'user', content }]
+            })
+        });
+
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.error?.message || `Erreur API: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const text = data.content?.[0]?.text || 'Aucune réponse reçue.';
+
+        document.getElementById('loadingResult').classList.add('hidden');
+        document.getElementById('aiResult').classList.remove('hidden');
+        document.getElementById('aiResultContent').textContent = text;
+        document.getElementById('drapersResults').classList.remove('hidden');
+
+    } catch (error) {
+        document.getElementById('loadingResult').classList.add('hidden');
+        document.getElementById('resultsPlaceholder').classList.remove('hidden');
+        document.getElementById('resultsPlaceholder').innerHTML = `
+            <div class="text-red-500 font-medium mb-2">Erreur</div>
+            <p class="text-slate-500 text-sm">${error.message}</p>
+        `;
+    }
+}
+</script>
 </body>
 </html>
